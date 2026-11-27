@@ -1,0 +1,79 @@
+# 雪球菜单·轻量架构示例（只有静态菜单）—— 命令方块源文件，用 build.py 生成摆放表、检查文件和场景
+# 来源：一次盲测中按真实需求改编出的方案（50 块）。菜单项（回城、夜视、商店）只是示例，按用户需求替换
+# 菜单：主菜单 = 回到出生点(0 64 0) / 领取 30 秒夜视 / 商店 »；商店 = 5 绿宝石换 1 钻石 / 1 钻石换 16 面包（不够会提示）
+# 交互：扔雪球 = 下一项，抬头 = 确定（执行或进入商店），低头 = 返回；菜单雪球锁在快捷栏最左格（slot.hotbar 0）
+# 状态只用一个记分项 sm_c 表示（全局编号）：1 回到出生点 / 2 夜视 / 3 商店 » / 4 绿宝石换钻石 / 5 钻石换面包
+#   1～3 是主菜单，4～5 是商店；光标值本身就说明玩家在哪个菜单，不需要单独的“菜单号”
+# 只有静态菜单，所以不用模板的“每刻挑一名执行者”处理器：所有玩家用选择器并行处理，20 人同一刻操作也不排队
+# 格式（build.py）：## CHAIN <名字> | <首块类型> | <红石> | <刻延迟> | <起点 x y z> | <说明>；其余块均为 连锁·无条件·保持开启·0 刻
+# 坐标是示例：整体平移时同步修改 init 链里 tickingarea 的范围
+
+## CHAIN init | 脉冲 | 需要红石（按钮） | 0 | 0 -60 0 | 初始化：记分项、关闭命令方块输出、常加载区域。装好后按一次按钮，重复按无害
+scoreboard objectives add sm_c dummy
+scoreboard objectives add sm_ev dummy
+scoreboard objectives add sm_look dummy
+gamerule commandblockoutput false
+# 常加载区域要覆盖全部命令方块（本方案占 x 0～15、y -60～-58、z 0～4）
+tickingarea add 0 -64 0 15 -40 15 sm_core
+
+## CHAIN main | 循环 | 保持开启 | 0 | 0 -60 2 | 主循环：输入采集 → 处理（全员并行）→ 显示
+# ---- 1. 每刻开头：清空上一刻的输入；给新玩家补分数（add 0 不改变已有值）；光标不在 1～5 时回到第 1 项 ----
+scoreboard players set @a sm_ev 0
+scoreboard players add @a sm_look 0
+scoreboard players add @a sm_c 0
+scoreboard players set @a[scores={sm_c=!1..5}] sm_c 1
+# ---- 2. 扔雪球检测：雪球 5 格内、上一刻手持菜单雪球的最近玩家 = 扔出者；随后清除该雪球 ----
+execute as @e[type=snowball] at @s run tag @p[r=5,tag=sm_hold] add sm_thr
+execute as @e[type=snowball] at @s if entity @p[r=5,tag=sm_hold] run kill @s
+scoreboard players set @a[tag=sm_thr,scores={sm_ev=0}] sm_ev 1
+tag @a remove sm_thr
+# ---- 3. 菜单雪球：没收多余的普通雪球（地图需要普通雪球时删掉这一块），再把菜单雪球放回最左格 ----
+clear @a[hasitem={item=snowball,quantity=2..}] snowball
+# keep 模式：最左格被别的物品占着时不覆盖（不会吞掉玩家的物品），由 hint 链提醒玩家空出这一格
+replaceitem entity @a[hasitem={item=snowball,location=slot.hotbar,slot=0,quantity=0}] slot.hotbar 0 keep snowball 1 0 {"minecraft:item_lock":{"mode":"lock_in_slot"},"minecraft:keep_on_death":{}}
+tag @a remove sm_hold
+tag @a[hasitem={item=snowball,location=slot.weapon.mainhand}] add sm_hold
+# ---- 4. 抬头/低头：只在“从平视转过去”的那一刻触发（-60/60 触发，-30～30 复位）----
+scoreboard players set @a[tag=sm_hold,rxm=-90,rx=-60,scores={sm_look=0,sm_ev=0}] sm_ev 2
+scoreboard players set @a[tag=sm_hold,rxm=60,rx=90,scores={sm_look=0,sm_ev=0}] sm_ev 3
+scoreboard players set @a[tag=!sm_hold,rxm=-90,rx=-60] sm_look 1
+scoreboard players set @a[rxm=-90,rx=-60,scores={sm_ev=2}] sm_look 1
+scoreboard players set @a[tag=!sm_hold,rxm=60,rx=90] sm_look 2
+scoreboard players set @a[rxm=60,rx=90,scores={sm_ev=3}] sm_look 2
+scoreboard players set @a[rxm=-30,rx=30] sm_look 0
+# ---- 5. 扔雪球 = 下一项：主菜单 1→2→3→1，商店 4→5→4（先把末项拨到“首项 - 1”，再统一 +1）----
+scoreboard players set @a[scores={sm_ev=1,sm_c=3}] sm_c 0
+scoreboard players set @a[scores={sm_ev=1,sm_c=5}] sm_c 3
+scoreboard players add @a[scores={sm_ev=1}] sm_c 1
+# ---- 6. 抬头 = 确定 ----
+# [1] 回到出生点：execute in overworld 保证在下界/末地里也回到主世界
+execute in overworld run tp @a[scores={sm_ev=2,sm_c=1}] 0 64 0
+tellraw @a[scores={sm_ev=2,sm_c=1}] {"rawtext":[{"text":"§a已回到出生点"}]}
+# [2] 领取 30 秒夜视（不显示粒子）
+effect @a[scores={sm_ev=2,sm_c=2}] night_vision 30 0 true
+tellraw @a[scores={sm_ev=2,sm_c=2}] {"rawtext":[{"text":"§a已获得 30 秒夜视"}]}
+# [4][5] 商店：先给“买得起”的人打 sm_ok，再扣钱、发货、提示；买不起的只提示
+tag @a[scores={sm_ev=2,sm_c=4},hasitem={item=emerald,quantity=5..}] add sm_ok
+tag @a[scores={sm_ev=2,sm_c=5},hasitem={item=diamond,quantity=1..}] add sm_ok
+clear @a[tag=sm_ok,scores={sm_c=4}] emerald -1 5
+give @a[tag=sm_ok,scores={sm_c=4}] diamond 1
+tellraw @a[tag=sm_ok,scores={sm_c=4}] {"rawtext":[{"text":"§a兑换成功：花费 5 个绿宝石，获得 1 个钻石"}]}
+clear @a[tag=sm_ok,scores={sm_c=5}] diamond -1 1
+give @a[tag=sm_ok,scores={sm_c=5}] bread 16
+tellraw @a[tag=sm_ok,scores={sm_c=5}] {"rawtext":[{"text":"§a兑换成功：花费 1 个钻石，获得 16 个面包"}]}
+tellraw @a[tag=!sm_ok,scores={sm_ev=2,sm_c=4}] {"rawtext":[{"text":"§c绿宝石不够：兑换 1 个钻石需要 5 个绿宝石"}]}
+tellraw @a[tag=!sm_ok,scores={sm_ev=2,sm_c=5}] {"rawtext":[{"text":"§c钻石不够：兑换 16 个面包需要 1 个钻石"}]}
+tag @a remove sm_ok
+# [3] 进入商店：必须排在所有“确定”功能之后，否则同一刻会接着触发商店第 1 项（直接扣 5 个绿宝石）
+scoreboard players set @a[scores={sm_ev=2,sm_c=3}] sm_c 4
+# ---- 7. 低头 = 返回：商店 → 主菜单，光标停在“商店 »”；主菜单里低头不做任何事 ----
+scoreboard players set @a[scores={sm_ev=3,sm_c=4..5}] sm_c 3
+# ---- 8. 显示：每刻给每个手持菜单雪球的玩家发一次动作栏，按自己的 sm_c 选画面（一个画面一个方块）----
+titleraw @a[tag=sm_hold,scores={sm_c=1}] actionbar {"rawtext":[{"text":"§l§6雪球菜单§r\n§e> 回到出生点\n§7  领取 30 秒夜视\n§7  商店 »\n§8扔雪球:下一项  抬头:确定"}]}
+titleraw @a[tag=sm_hold,scores={sm_c=2}] actionbar {"rawtext":[{"text":"§l§6雪球菜单§r\n§7  回到出生点\n§e> 领取 30 秒夜视\n§7  商店 »\n§8扔雪球:下一项  抬头:确定"}]}
+titleraw @a[tag=sm_hold,scores={sm_c=3}] actionbar {"rawtext":[{"text":"§l§6雪球菜单§r\n§7  回到出生点\n§7  领取 30 秒夜视\n§e> 商店 »\n§8扔雪球:下一项  抬头:进入"}]}
+titleraw @a[tag=sm_hold,scores={sm_c=4}] actionbar {"rawtext":[{"text":"§l§6雪球菜单§r§7 > §f商店\n§e> 5 绿宝石 换 1 钻石\n§7  1 钻石 换 16 面包\n§8扔雪球:下一项  抬头:兑换  低头:返回"}]}
+titleraw @a[tag=sm_hold,scores={sm_c=5}] actionbar {"rawtext":[{"text":"§l§6雪球菜单§r§7 > §f商店\n§7  5 绿宝石 换 1 钻石\n§e> 1 钻石 换 16 面包\n§8扔雪球:下一项  抬头:兑换  低头:返回"}]}
+
+## CHAIN hint | 循环 | 保持开启 | 600 | 0 -60 4 | 每 30 秒提醒一次：最左格被占用、领不到菜单雪球的玩家
+tellraw @a[hasitem={item=snowball,location=slot.hotbar,slot=0,quantity=0}] {"rawtext":[{"text":"§e[雪球菜单] 快捷栏最左边一格被占用了，把它空出来就会自动放入菜单雪球"}]}

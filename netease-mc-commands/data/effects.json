@@ -1,0 +1,110 @@
+{
+ "speed": {
+  "zh": "速度"
+ },
+ "slowness": {
+  "zh": "缓慢"
+ },
+ "haste": {
+  "zh": "急速"
+ },
+ "mining_fatigue": {
+  "zh": "开采疲劳"
+ },
+ "strength": {
+  "zh": "力量"
+ },
+ "instant_health": {
+  "zh": "瞬间治疗"
+ },
+ "instant_damage": {
+  "zh": "瞬间伤害"
+ },
+ "jump_boost": {
+  "zh": "跳跃增强"
+ },
+ "nausea": {
+  "zh": "反胃"
+ },
+ "regeneration": {
+  "zh": "生命恢复"
+ },
+ "resistance": {
+  "zh": "抗性"
+ },
+ "fire_resistance": {
+  "zh": "抗火"
+ },
+ "water_breathing": {
+  "zh": "水下呼吸"
+ },
+ "invisibility": {
+  "zh": "隐身"
+ },
+ "blindness": {
+  "zh": "失明"
+ },
+ "night_vision": {
+  "zh": "夜视"
+ },
+ "hunger": {
+  "zh": "饥饿"
+ },
+ "weakness": {
+  "zh": "虚弱"
+ },
+ "poison": {
+  "zh": "中毒"
+ },
+ "wither": {
+  "zh": "凋零"
+ },
+ "health_boost": {
+  "zh": "生命提升"
+ },
+ "absorption": {
+  "zh": "伤害吸收"
+ },
+ "saturation": {
+  "zh": "饱和"
+ },
+ "levitation": {
+  "zh": "飘浮"
+ },
+ "fatal_poison": {
+  "zh": "中毒"
+ },
+ "conduit_power": {
+  "zh": "潮涌能量"
+ },
+ "slow_falling": {
+  "zh": "缓降"
+ },
+ "bad_omen": {
+  "zh": null
+ },
+ "village_hero": {
+  "zh": null
+ },
+ "darkness": {
+  "zh": null
+ },
+ "trial_omen": {
+  "zh": null
+ },
+ "wind_charged": {
+  "zh": "已蓄风"
+ },
+ "weaving": {
+  "zh": "编织"
+ },
+ "oozing": {
+  "zh": "渗浆"
+ },
+ "infested": {
+  "zh": "虫蚀"
+ },
+ "raid_omen": {
+  "zh": null
+ }
+}

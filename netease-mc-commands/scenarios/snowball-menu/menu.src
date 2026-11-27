@@ -1,0 +1,181 @@
+# 雪球菜单模板 —— 命令方块源文件（用 build.py 生成摆放表、检查文件和场景）
+# 功能：切换为生存 / 玩家互传（发起请求、收到的请求→同意、开启/关闭互传）/ 传送点（实体标记）
+# 交互：扔雪球=下一项，抬头=确定（执行或进入子菜单），低头=返回上级；菜单雪球锁在快捷栏最右格
+# 格式：
+#   ## CHAIN <名字> | <首块类型> | <红石> | <刻延迟> | <起点 x y z> | <说明>
+#   之后每一行非注释的内容 = 一个方块里的指令；第一行是首块（脉冲/循环），其余都是“连锁·无条件·保持开启·0 刻”
+#   以 "# " 开头的行是注释，会作为“备注”挂到下一个方块上
+# 菜单编号：0 主菜单 / 1 玩家互传 / 2 发起请求（列表）/ 3 收到的请求（列表）/ 4 传送点（列表）
+# 静态菜单光标全局编号、从 1 开始：主菜单 1～3，玩家互传 4～7；互传状态 sm_tp：1=开启 2=关闭
+# 坐标是示例：整体平移时同步修改 init 链里 tickingarea 的范围
+
+## CHAIN init | 脉冲 | 需要红石（按钮） | 0 | 0 -60 0 | 初始化：记分项、计数器、游戏规则、常加载区域。只按一次，重复按也无害
+scoreboard objectives add sm dummy
+scoreboard objectives add sm_id dummy
+scoreboard objectives add sm_m dummy
+scoreboard objectives add sm_c dummy
+scoreboard objectives add sm_ev dummy
+scoreboard objectives add sm_look dummy
+scoreboard objectives add sm_req dummy
+scoreboard objectives add sm_rt dummy
+scoreboard objectives add sm_tp dummy
+scoreboard objectives add sm_t dummy
+scoreboard objectives add sm_wp dummy
+# 计数器只在不存在时初始化（add 0 不改变已有值）
+scoreboard players add #next sm_id 0
+execute if score #next sm_id matches ..0 run scoreboard players set #next sm_id 1
+scoreboard players add #count sm_wp 0
+gamerule commandblockoutput false
+tickingarea add 0 -64 0 15 -40 15 sm_core
+
+## CHAIN input | 循环 | 保持开启 | 0 | 0 -60 2 | 玩家维护与输入采集：分配 ID、发放/补回菜单雪球、扔雪球=下一项、抬头=确定、低头=返回
+# 新玩家：每刻处理一人（c=1 只在命令方块所在维度选人）
+tag @a[tag=!sm_hasid,c=1] add sm_new
+scoreboard players operation @a[tag=sm_new] sm_id = #next sm_id
+execute if entity @a[tag=sm_new] run scoreboard players add #next sm_id 1
+scoreboard players set @a[tag=sm_new] sm_m 0
+scoreboard players set @a[tag=sm_new] sm_c 1
+scoreboard players set @a[tag=sm_new] sm_ev 0
+scoreboard players set @a[tag=sm_new] sm_look 0
+scoreboard players set @a[tag=sm_new] sm_tp 1
+scoreboard players set @a[tag=sm_new] sm_req 0
+scoreboard players set @a[tag=sm_new] sm_rt 0
+tag @a[tag=sm_new] add sm_hasid
+tag @a remove sm_new
+# 扔雪球检测：雪球附近 5 格内、上一刻手持菜单雪球的最近玩家 = 扔出者
+execute as @e[type=snowball] at @s run tag @p[r=5,tag=sm_hold] add sm_thr
+execute as @e[type=snowball] at @s if entity @p[r=5,tag=sm_hold] run kill @s
+scoreboard players set @a[tag=sm_thr,scores={sm_ev=0}] sm_ev 1
+tag @a remove sm_thr
+# （可选）没收普通雪球，避免误触发；随后补回菜单雪球到快捷栏最右格
+# keep 模式：最右格被别的物品占着时不覆盖（不吞玩家的物品），由 hint 链提醒玩家空出这一格
+clear @a[hasitem={item=snowball,quantity=2..}] snowball
+replaceitem entity @a[hasitem={item=snowball,location=slot.hotbar,slot=8,quantity=0}] slot.hotbar 8 keep snowball 1 0 {"minecraft:item_lock":{"mode":"lock_in_slot"},"minecraft:keep_on_death":{}}
+# 手持状态
+tag @a remove sm_hold
+tag @a[hasitem={item=snowball,location=slot.weapon.mainhand}] add sm_hold
+# 抬头/低头：只在“从平视进入”的那一刻触发一次（迟滞：-60/60 触发，-30~30 复位）
+scoreboard players set @a[tag=sm_hold,rxm=-90,rx=-60,scores={sm_look=0,sm_ev=0}] sm_ev 2
+scoreboard players set @a[tag=sm_hold,rxm=60,rx=90,scores={sm_look=0,sm_ev=0}] sm_ev 3
+scoreboard players set @a[tag=!sm_hold,rxm=-90,rx=-60] sm_look 1
+scoreboard players set @a[rxm=-90,rx=-60,scores={sm_ev=2}] sm_look 1
+scoreboard players set @a[tag=!sm_hold,rxm=60,rx=90] sm_look 2
+scoreboard players set @a[rxm=60,rx=90,scores={sm_ev=3}] sm_look 2
+scoreboard players set @a[rxm=-30,rx=30] sm_look 0
+
+## CHAIN cpu | 循环 | 保持开启 | 0 | 0 -60 4 | 处理器：每刻挑一名玩家（有输入者优先、ID 小者优先；否则轮流刷新列表菜单），处理输入、执行功能、显示菜单
+tag @a remove sm_cur
+tag @e remove sm_cand
+tag @e remove sm_sel
+# ---- 选执行者：sm_t = 有输入 ? ID : 列表菜单待刷新 ? ID+10亿 : 最大值；取最小者 ----
+execute unless entity @a[tag=sm_hold,tag=!sm_rr,scores={sm_m=2..}] run tag @a remove sm_rr
+scoreboard players set @a sm_t 2147483647
+execute as @a[tag=sm_hold,tag=!sm_rr,scores={sm_m=2..}] run scoreboard players operation @s sm_t = @s sm_id
+scoreboard players add @a[tag=sm_hold,tag=!sm_rr,scores={sm_m=2..}] sm_t 1000000000
+execute as @a[scores={sm_ev=1..}] run scoreboard players operation @s sm_t = @s sm_id
+scoreboard players set #min sm 2147483647
+scoreboard players operation #min sm < @a sm_t
+scoreboard players operation @a sm_t -= #min sm
+execute unless score #min sm matches 2147483647 run tag @a[scores={sm_t=0}] add sm_cur
+tag @a[tag=sm_cur] add sm_rr
+# ---- 读入寄存器（#ev 事件 #m 菜单 #c 光标 #me 自己的 ID），清除事件 ----
+scoreboard players set #ev sm 0
+scoreboard players set #m sm -1
+scoreboard players set #n sm -1
+scoreboard players operation #ev sm = @a[tag=sm_cur] sm_ev
+scoreboard players operation #m sm = @a[tag=sm_cur] sm_m
+scoreboard players operation #c sm = @a[tag=sm_cur] sm_c
+scoreboard players operation #me sm = @a[tag=sm_cur] sm_id
+scoreboard players set @a[tag=sm_cur] sm_ev 0
+# ---- 静态菜单：扔雪球 = 下一项（主菜单 1～3、玩家互传 4～7，循环）----
+execute if score #ev sm matches 1 if score #m sm matches 0..1 run scoreboard players add @a[tag=sm_cur] sm_c 1
+execute if score #m sm matches 0 run scoreboard players set @a[tag=sm_cur,scores={sm_c=4..}] sm_c 1
+execute if score #m sm matches 1 run scoreboard players set @a[tag=sm_cur,scores={sm_c=8..}] sm_c 4
+# ---- 静态菜单：抬头 = 确定 ----
+execute if score #ev sm matches 2 if score #m sm matches 0 if score #c sm matches 1 run gamemode s @a[tag=sm_cur]
+execute if score #ev sm matches 2 if score #m sm matches 0 if score #c sm matches 2 run scoreboard players set @a[tag=sm_cur] sm_m 1
+execute if score #ev sm matches 2 if score #m sm matches 0 if score #c sm matches 2 run scoreboard players set @a[tag=sm_cur] sm_c 4
+execute if score #ev sm matches 2 if score #m sm matches 0 if score #c sm matches 3 run scoreboard players set @a[tag=sm_cur] sm_m 4
+execute if score #ev sm matches 2 if score #m sm matches 0 if score #c sm matches 3 run scoreboard players set @a[tag=sm_cur] sm_c 0
+execute if score #ev sm matches 2 if score #m sm matches 1 if score #c sm matches 4..5 run scoreboard players operation @a[tag=sm_cur] sm_m = #c sm
+execute if score #ev sm matches 2 if score #m sm matches 1 if score #c sm matches 4..5 run scoreboard players remove @a[tag=sm_cur] sm_m 2
+execute if score #ev sm matches 2 if score #m sm matches 1 if score #c sm matches 4..5 run scoreboard players set @a[tag=sm_cur] sm_c 0
+# 互传开关：光标 6=开启 7=关闭 → sm_tp = 光标 - 5（1=开启 2=关闭）；提示用 translate 按 sm_tp 选文本
+execute if score #ev sm matches 2 if score #m sm matches 1 if score #c sm matches 6..7 run scoreboard players operation @a[tag=sm_cur] sm_tp = #c sm
+execute if score #ev sm matches 2 if score #m sm matches 1 if score #c sm matches 6..7 run scoreboard players remove @a[tag=sm_cur] sm_tp 5
+execute if score #ev sm matches 2 if score #m sm matches 1 if score #c sm matches 6..7 run tellraw @a[tag=sm_cur] {"rawtext":[{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"sm_tp"}},{"text":"§a已开启玩家互传：其他玩家可以向你发起传送请求"},{"text":"§e已关闭玩家互传：其他玩家无法再向你发起传送请求"}]}}]}
+# ---- 低头 = 返回上级（光标停在进入时的那一项）----
+execute if score #ev sm matches 3 if score #m sm matches 1 run scoreboard players set @a[tag=sm_cur] sm_c 2
+execute if score #ev sm matches 3 if score #m sm matches 1 run scoreboard players set @a[tag=sm_cur] sm_m 0
+execute if score #ev sm matches 3 if score #m sm matches 2..3 run scoreboard players operation @a[tag=sm_cur] sm_c = #m sm
+execute if score #ev sm matches 3 if score #m sm matches 2..3 run scoreboard players add @a[tag=sm_cur] sm_c 2
+execute if score #ev sm matches 3 if score #m sm matches 2..3 run scoreboard players set @a[tag=sm_cur] sm_m 1
+execute if score #ev sm matches 3 if score #m sm matches 4 run scoreboard players set @a[tag=sm_cur] sm_c 3
+execute if score #ev sm matches 3 if score #m sm matches 4 run scoreboard players set @a[tag=sm_cur] sm_m 0
+# ---- 重新读入（#n 新菜单 #p 新光标）----
+scoreboard players operation #n sm = @a[tag=sm_cur] sm_m
+scoreboard players operation #p sm = @a[tag=sm_cur] sm_c
+# ---- 列表菜单：建候选集 sm_cand，sm_t = 条目的键 ----
+# 2 发起请求：除自己外的在线玩家；3 收到的请求：sm_req 等于我的 ID 且未过期的玩家
+execute if score #n sm matches 2 run tag @a[tag=sm_hasid,tag=!sm_cur] add sm_cand
+execute if score #n sm matches 3 as @a[scores={sm_rt=1..}] run scoreboard players operation @s sm_t = @s sm_req
+execute if score #n sm matches 3 run scoreboard players operation @a[scores={sm_rt=1..}] sm_t -= #me sm
+execute if score #n sm matches 3 run tag @a[scores={sm_rt=1..,sm_t=0}] add sm_cand
+execute as @a[tag=sm_cand] run scoreboard players operation @s sm_t = @s sm_id
+# 4 传送点：编号 1～#count 的实体，键 = 编号
+execute if score #n sm matches 4 as @e[scores={sm_wp=1..}] run scoreboard players operation @s sm_t = @s sm_wp
+execute if score #n sm matches 4 run scoreboard players operation @e[scores={sm_wp=1..}] sm_t -= #count sm_wp
+execute if score #n sm matches 4 run tag @e[scores={sm_wp=1..,sm_t=..0}] add sm_cand
+execute if score #n sm matches 4 as @e[tag=sm_cand] run scoreboard players operation @s sm_t = @s sm_wp
+# 选中项：键 - 光标 = 0
+scoreboard players operation @e[tag=sm_cand] sm_t -= #p sm
+tag @e[tag=sm_cand,scores={sm_t=0}] add sm_sel
+# ---- 列表菜单：抬头 = 对选中项执行功能（#ok = 菜单号）----
+scoreboard players set #ok sm 0
+execute if score #ev sm matches 2 if score #m sm matches 2..4 if entity @e[tag=sm_sel] run scoreboard players operation #ok sm = #m sm
+# [2] 发起请求：对方关闭互传 → 12；否则写入请求（覆盖旧请求）
+execute if score #ok sm matches 2 if entity @a[tag=sm_sel,scores={sm_tp=2}] run scoreboard players set #ok sm 12
+execute if score #ok sm matches 2 run scoreboard players operation @a[tag=sm_cur] sm_req = @a[tag=sm_sel] sm_id
+execute if score #ok sm matches 2 run scoreboard players set @a[tag=sm_cur] sm_rt 60
+execute if score #ok sm matches 2 run tellraw @a[tag=sm_cur] {"rawtext":[{"text":"§a已向 "},{"selector":"@a[tag=sm_sel]"},{"text":" §a发送传送请求，60 秒内有效"}]}
+execute if score #ok sm matches 2 run tellraw @a[tag=sm_sel] {"rawtext":[{"text":"§e"},{"selector":"@a[tag=sm_cur]"},{"text":" §e请求传送到你身边（60 秒内有效）§7 雪球菜单 > 玩家互传 > 收到的请求"}]}
+execute if score #ok sm matches 12 run tellraw @a[tag=sm_cur] {"rawtext":[{"text":"§c对方已关闭玩家互传，无法发送请求"}]}
+# [3] 同意请求：把请求者传送到我身边
+execute if score #ok sm matches 3 run tp @a[tag=sm_sel] @a[tag=sm_cur]
+execute if score #ok sm matches 3 run tellraw @a[tag=sm_sel] {"rawtext":[{"selector":"@a[tag=sm_cur]"},{"text":" §a同意了你的传送请求"}]}
+execute if score #ok sm matches 3 run tellraw @a[tag=sm_cur] {"rawtext":[{"text":"§a已同意 "},{"selector":"@a[tag=sm_sel]"},{"text":" §a的传送请求"}]}
+execute if score #ok sm matches 3 run scoreboard players set @a[tag=sm_sel] sm_req 0
+execute if score #ok sm matches 3 run tag @a[tag=sm_sel] remove sm_cand
+# [4] 传送点：直接传送到标记实体
+execute if score #ok sm matches 4 run tp @a[tag=sm_cur] @e[tag=sm_sel]
+execute if score #ok sm matches 4 run tellraw @a[tag=sm_cur] {"rawtext":[{"text":"§a已传送到 "},{"selector":"@e[tag=sm_sel]"}]}
+# ---- 列表菜单：扔雪球 = 下一项；选中项失效（刚进入/条目消失）时自动前进 ----
+# 下一项 = 键比光标大的最小者（sm_t 最小正值）；没有就回到最小键；列表空则光标 = 0
+scoreboard players set #adv sm 0
+execute if score #ev sm matches 1 if score #n sm matches 2..4 run scoreboard players set #adv sm 1
+execute if score #n sm matches 2..4 unless entity @e[tag=sm_sel,tag=sm_cand] run scoreboard players set #adv sm 1
+execute if score #adv sm matches 1 run scoreboard players set #nx sm 2147483647
+execute if score #adv sm matches 1 run scoreboard players operation #nx sm < @e[tag=sm_cand,scores={sm_t=1..}] sm_t
+execute if score #adv sm matches 1 unless entity @e[tag=sm_cand,scores={sm_t=1..}] run scoreboard players operation #nx sm < @e[tag=sm_cand] sm_t
+execute if score #adv sm matches 1 run tag @e remove sm_sel
+execute if score #adv sm matches 1 run scoreboard players operation @e[tag=sm_cand] sm_t -= #nx sm
+execute if score #adv sm matches 1 run tag @e[tag=sm_cand,scores={sm_t=0}] add sm_sel
+execute if score #adv sm matches 1 if entity @e[tag=sm_cand] run scoreboard players operation #nx sm += #p sm
+execute if score #adv sm matches 1 unless entity @e[tag=sm_cand] run scoreboard players set #nx sm 0
+execute if score #adv sm matches 1 run scoreboard players operation @a[tag=sm_cur] sm_c = #nx sm
+# ---- 列表菜单显示（只发给本刻的执行者）：translate 外层按 sm_m（2～4）选菜单，内层按 #e（1=有条目 2=空）选画面 ----
+scoreboard players set #cnt sm 0
+execute as @e[tag=sm_cand] run scoreboard players add #cnt sm 1
+scoreboard players set #e sm 2
+execute if entity @e[tag=sm_cand] run scoreboard players set #e sm 1
+titleraw @a[tag=sm_cur,tag=sm_hold,scores={sm_m=2..4}] actionbar {"rawtext":[{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"sm_m"}},{"text":""},{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"#e","objective":"sm"}},{"translate":"§l§6雪球菜单§r§7 > 玩家互传 > §f发起传送请求§7（共 %%s 人）\n§e> %%s\n§8扔雪球:下一个  抬头:发送请求  低头:返回","with":{"rawtext":[{"score":{"name":"#cnt","objective":"sm"}},{"selector":"@a[tag=sm_sel]"}]}},{"text":"§l§6雪球菜单§r§7 > 玩家互传 > §f发起传送请求\n§7（没有其他在线玩家）\n§8低头:返回"}]}},{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"#e","objective":"sm"}},{"translate":"§l§6雪球菜单§r§7 > 玩家互传 > §f收到的请求§7（共 %%s 条）\n§e> %%s §7（剩 %%s 秒）\n§8扔雪球:下一条  抬头:同意  低头:返回","with":{"rawtext":[{"score":{"name":"#cnt","objective":"sm"}},{"selector":"@a[tag=sm_sel]"},{"score":{"name":"@a[tag=sm_sel]","objective":"sm_rt"}}]}},{"text":"§l§6雪球菜单§r§7 > 玩家互传 > §f收到的请求\n§7（没有待处理的请求）\n§8低头:返回"}]}},{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"#e","objective":"sm"}},{"translate":"§l§6雪球菜单§r§7 > §f传送点§7（共 %%s 个）\n§e> %%s\n§8扔雪球:下一个  抬头:传送  低头:返回","with":{"rawtext":[{"score":{"name":"#cnt","objective":"sm"}},{"selector":"@e[tag=sm_sel]"}]}},{"text":"§l§6雪球菜单§r§7 > §f传送点\n§7（还没有传送点）\n§8低头:返回"}]}}]}}]}
+# ---- 静态菜单显示（每刻发给所有手持者）：translate 按读者自己的 sm_c（1～7）选画面；玩家互传标题再按 sm_tp 显示开关状态 ----
+titleraw @a[tag=sm_hold,scores={sm_m=0..1}] actionbar {"rawtext":[{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"sm_c"}},{"text":"§l§6雪球菜单\n§e> 切换为生存模式\n§7  玩家互传 »\n§7  传送点 »\n§8扔雪球:下一项  抬头:确定  低头:返回"},{"text":"§l§6雪球菜单\n§7  切换为生存模式\n§e> 玩家互传 »\n§7  传送点 »\n§8扔雪球:下一项  抬头:确定  低头:返回"},{"text":"§l§6雪球菜单\n§7  切换为生存模式\n§7  玩家互传 »\n§e> 传送点 »\n§8扔雪球:下一项  抬头:确定  低头:返回"},{"translate":"§l§6雪球菜单§r§7 > §f玩家互传§7（当前：%%s§7）\n§e> 发起传送请求 »\n§7  收到的请求 »\n§7  开启玩家互传\n§7  关闭玩家互传\n§8扔雪球:下一项  抬头:确定  低头:返回","with":{"rawtext":[{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"sm_tp"}},{"text":"§a开启"},{"text":"§c关闭"}]}}]}},{"translate":"§l§6雪球菜单§r§7 > §f玩家互传§7（当前：%%s§7）\n§7  发起传送请求 »\n§e> 收到的请求 »\n§7  开启玩家互传\n§7  关闭玩家互传\n§8扔雪球:下一项  抬头:确定  低头:返回","with":{"rawtext":[{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"sm_tp"}},{"text":"§a开启"},{"text":"§c关闭"}]}}]}},{"translate":"§l§6雪球菜单§r§7 > §f玩家互传§7（当前：%%s§7）\n§7  发起传送请求 »\n§7  收到的请求 »\n§e> 开启玩家互传\n§7  关闭玩家互传\n§8扔雪球:下一项  抬头:确定  低头:返回","with":{"rawtext":[{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"sm_tp"}},{"text":"§a开启"},{"text":"§c关闭"}]}}]}},{"translate":"§l§6雪球菜单§r§7 > §f玩家互传§7（当前：%%s§7）\n§7  发起传送请求 »\n§7  收到的请求 »\n§7  开启玩家互传\n§e> 关闭玩家互传\n§8扔雪球:下一项  抬头:确定  低头:返回","with":{"rawtext":[{"translate":"%%%%s","with":{"rawtext":[{"score":{"name":"*","objective":"sm_tp"}},{"text":"§a开启"},{"text":"§c关闭"}]}}]}}]}}]}
+
+## CHAIN timer | 循环 | 保持开启 | 20 | 0 -60 6 | 请求倒计时：每秒 -1，到 0 时作废并提示发起者
+scoreboard players remove @a[scores={sm_rt=1..}] sm_rt 1
+tellraw @a[scores={sm_rt=0,sm_req=1..}] {"rawtext":[{"text":"§7你的传送请求已过期"}]}
+scoreboard players set @a[scores={sm_rt=0,sm_req=1..}] sm_req 0
+
+## CHAIN hint | 循环 | 保持开启 | 600 | 0 -60 8 | 每 30 秒提醒一次：最右格被占用、领不到菜单雪球的玩家
+tellraw @a[hasitem={item=snowball,location=slot.hotbar,slot=8,quantity=0}] {"rawtext":[{"text":"§e[雪球菜单] 快捷栏最右边一格被占用了，把它空出来就会自动放入菜单雪球"}]}

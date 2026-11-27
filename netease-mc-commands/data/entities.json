@@ -1,0 +1,921 @@
+{
+ "agent": {
+  "zh": null,
+  "family": []
+ },
+ "allay": {
+  "zh": "悦灵",
+  "family": [
+   "allay",
+   "mob"
+  ]
+ },
+ "area_effect_cloud": {
+  "zh": "区域效果云雾",
+  "family": []
+ },
+ "armadillo": {
+  "zh": "犰狳",
+  "family": [
+   "armadillo",
+   "mob"
+  ]
+ },
+ "armor_stand": {
+  "zh": "盔甲架",
+  "family": [
+   "armor_stand",
+   "inanimate",
+   "mob"
+  ]
+ },
+ "arrow": {
+  "zh": "箭",
+  "family": []
+ },
+ "axolotl": {
+  "zh": "美西螈",
+  "family": [
+   "aquatic",
+   "axolotl",
+   "mob"
+  ]
+ },
+ "balloon": {
+  "zh": null,
+  "family": []
+ },
+ "bat": {
+  "zh": "蝙蝠",
+  "family": [
+   "bat",
+   "mob"
+  ]
+ },
+ "bee": {
+  "zh": "蜜蜂",
+  "family": [
+   "bee",
+   "mob",
+   "arthropod"
+  ]
+ },
+ "blaze": {
+  "zh": "烈焰人",
+  "family": [
+   "blaze",
+   "monster",
+   "mob"
+  ]
+ },
+ "boat": {
+  "zh": "船",
+  "family": [
+   "boat",
+   "inanimate"
+  ]
+ },
+ "bogged": {
+  "zh": "沼骸",
+  "family": [
+   "bogged",
+   "skeleton",
+   "monster",
+   "mob",
+   "undead"
+  ]
+ },
+ "breeze": {
+  "zh": "旋风人",
+  "family": [
+   "breeze",
+   "monster",
+   "mob"
+  ]
+ },
+ "breeze_wind_charge_projectile": {
+  "zh": "风弹",
+  "family": [
+   "wind_charge",
+   "wind_charge_projectile"
+  ]
+ },
+ "camel": {
+  "zh": "骆驼",
+  "family": [
+   "camel",
+   "mob"
+  ]
+ },
+ "camel_husk": {
+  "zh": "骆驼尸傀",
+  "family": [
+   "camel_husk",
+   "mob",
+   "undead"
+  ]
+ },
+ "cat": {
+  "zh": "猫",
+  "family": [
+   "cat",
+   "mob"
+  ]
+ },
+ "cave_spider": {
+  "zh": "洞穴蜘蛛",
+  "family": [
+   "cavespider",
+   "monster",
+   "arthropod",
+   "mob"
+  ]
+ },
+ "chest_boat": {
+  "zh": "运输船",
+  "family": [
+   "boat",
+   "inanimate"
+  ]
+ },
+ "chest_minecart": {
+  "zh": "运输矿车",
+  "family": [
+   "minecart",
+   "inanimate"
+  ]
+ },
+ "chicken": {
+  "zh": "鸡",
+  "family": [
+   "chicken",
+   "mob"
+  ]
+ },
+ "cod": {
+  "zh": "鳕鱼",
+  "family": [
+   "aquatic",
+   "cod",
+   "fish"
+  ]
+ },
+ "command_block_minecart": {
+  "zh": "命令方块矿车",
+  "family": [
+   "minecart",
+   "inanimate"
+  ]
+ },
+ "copper_golem": {
+  "zh": "铜傀儡",
+  "family": [
+   "copper_golem",
+   "mob"
+  ]
+ },
+ "cow": {
+  "zh": "牛",
+  "family": [
+   "cow",
+   "mob"
+  ]
+ },
+ "creaking": {
+  "zh": "嘎枝",
+  "family": [
+   "creaking",
+   "monster",
+   "mob"
+  ]
+ },
+ "creeper": {
+  "zh": "苦力怕",
+  "family": [
+   "creeper",
+   "monster",
+   "mob"
+  ]
+ },
+ "dolphin": {
+  "zh": "海豚",
+  "family": [
+   "aquatic",
+   "dolphin",
+   "mob"
+  ]
+ },
+ "donkey": {
+  "zh": "驴",
+  "family": [
+   "donkey",
+   "mob"
+  ]
+ },
+ "dragon_fireball": {
+  "zh": "末影龙火球",
+  "family": []
+ },
+ "drowned": {
+  "zh": "溺尸",
+  "family": [
+   "drowned",
+   "zombie",
+   "undead",
+   "monster",
+   "mob"
+  ]
+ },
+ "egg": {
+  "zh": "鸡蛋",
+  "family": []
+ },
+ "elder_guardian": {
+  "zh": "远古守卫者",
+  "family": [
+   "aquatic",
+   "guardian_elder",
+   "monster",
+   "mob"
+  ]
+ },
+ "elder_guardian_ghost": {
+  "zh": null,
+  "family": []
+ },
+ "ender_crystal": {
+  "zh": "末影水晶",
+  "family": []
+ },
+ "ender_dragon": {
+  "zh": "末影龙",
+  "family": [
+   "dragon",
+   "mob"
+  ]
+ },
+ "ender_pearl": {
+  "zh": "末影珍珠",
+  "family": []
+ },
+ "enderman": {
+  "zh": "末影人",
+  "family": [
+   "enderman",
+   "monster",
+   "mob"
+  ]
+ },
+ "endermite": {
+  "zh": "末影螨",
+  "family": [
+   "endermite",
+   "arthropod",
+   "monster",
+   "lightweight",
+   "mob"
+  ]
+ },
+ "evocation_fang": {
+  "zh": "唤魔者尖牙",
+  "family": []
+ },
+ "evocation_illager": {
+  "zh": "唤魔者",
+  "family": [
+   "evocation_illager",
+   "monster",
+   "illager",
+   "mob"
+  ]
+ },
+ "eye_of_ender_signal": {
+  "zh": "末影之眼",
+  "family": []
+ },
+ "falling_block": {
+  "zh": "下落的方块",
+  "family": []
+ },
+ "fireball": {
+  "zh": "火球",
+  "family": []
+ },
+ "fireworks_rocket": {
+  "zh": "焰火火箭",
+  "family": []
+ },
+ "fishing_hook": {
+  "zh": "鱼钩",
+  "family": []
+ },
+ "fox": {
+  "zh": "狐狸",
+  "family": [
+   "fox",
+   "lightweight",
+   "mob"
+  ]
+ },
+ "frog": {
+  "zh": "青蛙",
+  "family": [
+   "frog",
+   "mob"
+  ]
+ },
+ "ghast": {
+  "zh": "恶魂",
+  "family": [
+   "ghast",
+   "monster",
+   "mob"
+  ]
+ },
+ "glow_squid": {
+  "zh": "发光鱿鱼",
+  "family": [
+   "aquatic",
+   "squid",
+   "mob"
+  ]
+ },
+ "goat": {
+  "zh": "山羊",
+  "family": [
+   "goat",
+   "animal"
+  ]
+ },
+ "guardian": {
+  "zh": "守卫者",
+  "family": [
+   "aquatic",
+   "guardian",
+   "monster",
+   "mob"
+  ]
+ },
+ "happy_ghast": {
+  "zh": "善念恶魂",
+  "family": [
+   "happy_ghast",
+   "mob"
+  ]
+ },
+ "hoglin": {
+  "zh": "疣猪兽",
+  "family": []
+ },
+ "hopper_minecart": {
+  "zh": "漏斗矿车",
+  "family": [
+   "minecart",
+   "inanimate"
+  ]
+ },
+ "horse": {
+  "zh": "马",
+  "family": [
+   "horse",
+   "mob"
+  ]
+ },
+ "husk": {
+  "zh": "尸壳",
+  "family": [
+   "husk",
+   "zombie",
+   "undead",
+   "monster",
+   "mob"
+  ]
+ },
+ "ice_bomb": {
+  "zh": null,
+  "family": []
+ },
+ "iron_golem": {
+  "zh": "铁傀儡",
+  "family": [
+   "irongolem",
+   "mob"
+  ]
+ },
+ "item": {
+  "zh": "物品",
+  "family": []
+ },
+ "leash_knot": {
+  "zh": "拴绳结",
+  "family": []
+ },
+ "lightning_bolt": {
+  "zh": "闪电",
+  "family": [
+   "lightning"
+  ]
+ },
+ "lingering_potion": {
+  "zh": "滞留药水",
+  "family": []
+ },
+ "llama": {
+  "zh": "羊驼",
+  "family": [
+   "llama",
+   "mob"
+  ]
+ },
+ "llama_spit": {
+  "zh": "羊驼口水",
+  "family": []
+ },
+ "magma_cube": {
+  "zh": "岩浆怪",
+  "family": [
+   "magmacube",
+   "monster",
+   "mob"
+  ]
+ },
+ "minecart": {
+  "zh": "矿车",
+  "family": [
+   "minecart",
+   "inanimate"
+  ]
+ },
+ "mooshroom": {
+  "zh": "哞菇",
+  "family": [
+   "mushroomcow",
+   "mob"
+  ]
+ },
+ "mule": {
+  "zh": "骡",
+  "family": [
+   "mule",
+   "mob"
+  ]
+ },
+ "nautilus": {
+  "zh": "鹦鹉螺",
+  "family": [
+   "aquatic",
+   "nautilus",
+   "mob"
+  ]
+ },
+ "netease:pet": {
+  "zh": null,
+  "family": []
+ },
+ "npc": {
+  "zh": null,
+  "family": [
+   "npc",
+   "mob"
+  ]
+ },
+ "ocelot": {
+  "zh": "豹猫",
+  "family": [
+   "ocelot",
+   "mob"
+  ]
+ },
+ "ominous_item_spawner": {
+  "zh": null,
+  "family": []
+ },
+ "painting": {
+  "zh": "画",
+  "family": []
+ },
+ "panda": {
+  "zh": "熊猫",
+  "family": [
+   "panda"
+  ]
+ },
+ "parched": {
+  "zh": "焦骷髅",
+  "family": [
+   "parched",
+   "skeleton",
+   "monster",
+   "mob",
+   "undead"
+  ]
+ },
+ "parrot": {
+  "zh": "鹦鹉",
+  "family": []
+ },
+ "phantom": {
+  "zh": "幻翼",
+  "family": [
+   "phantom",
+   "undead",
+   "monster",
+   "mob"
+  ]
+ },
+ "pig": {
+  "zh": "猪",
+  "family": [
+   "pig",
+   "mob"
+  ]
+ },
+ "piglin": {
+  "zh": "猪灵",
+  "family": []
+ },
+ "piglin_brute": {
+  "zh": "猪灵蛮兵",
+  "family": [
+   "piglin",
+   "adult_piglin",
+   "piglin_brute",
+   "monster"
+  ]
+ },
+ "pillager": {
+  "zh": "掠夺者",
+  "family": [
+   "pillager",
+   "monster",
+   "illager",
+   "mob"
+  ]
+ },
+ "player": {
+  "zh": null,
+  "family": [
+   "player"
+  ]
+ },
+ "polar_bear": {
+  "zh": "北极熊",
+  "family": [
+   "polarbear",
+   "mob"
+  ]
+ },
+ "pufferfish": {
+  "zh": "河豚",
+  "family": [
+   "aquatic",
+   "pufferfish",
+   "fish"
+  ]
+ },
+ "rabbit": {
+  "zh": "兔子",
+  "family": [
+   "rabbit",
+   "lightweight",
+   "mob"
+  ]
+ },
+ "ravager": {
+  "zh": "劫掠兽",
+  "family": [
+   "monster",
+   "ravager",
+   "mob"
+  ]
+ },
+ "salmon": {
+  "zh": "鲑鱼",
+  "family": [
+   "aquatic",
+   "salmon",
+   "fish"
+  ]
+ },
+ "sheep": {
+  "zh": "羊",
+  "family": [
+   "sheep",
+   "mob"
+  ]
+ },
+ "shulker": {
+  "zh": "潜影贝",
+  "family": [
+   "shulker",
+   "monster",
+   "mob"
+  ]
+ },
+ "shulker_bullet": {
+  "zh": "潜影贝子弹",
+  "family": []
+ },
+ "silverfish": {
+  "zh": "蠹虫",
+  "family": [
+   "silverfish",
+   "monster",
+   "lightweight",
+   "mob",
+   "arthropod"
+  ]
+ },
+ "skeleton": {
+  "zh": "骷髅",
+  "family": [
+   "skeleton",
+   "undead",
+   "monster",
+   "mob"
+  ]
+ },
+ "skeleton_horse": {
+  "zh": "骷髅马",
+  "family": [
+   "skeletonhorse",
+   "undead",
+   "mob"
+  ]
+ },
+ "slime": {
+  "zh": "史莱姆",
+  "family": [
+   "slime",
+   "monster",
+   "mob"
+  ]
+ },
+ "small_fireball": {
+  "zh": "小火球",
+  "family": []
+ },
+ "sniffer": {
+  "zh": "嗅探兽",
+  "family": [
+   "sniffer",
+   "mob"
+  ]
+ },
+ "snow_golem": {
+  "zh": "雪傀儡",
+  "family": [
+   "snowgolem",
+   "mob"
+  ]
+ },
+ "snowball": {
+  "zh": "雪球",
+  "family": []
+ },
+ "spider": {
+  "zh": "蜘蛛",
+  "family": [
+   "spider",
+   "monster",
+   "mob",
+   "arthropod"
+  ]
+ },
+ "splash_potion": {
+  "zh": "药水",
+  "family": []
+ },
+ "squid": {
+  "zh": "鱿鱼",
+  "family": [
+   "aquatic",
+   "squid",
+   "mob"
+  ]
+ },
+ "stray": {
+  "zh": "流浪者",
+  "family": [
+   "stray",
+   "skeleton",
+   "monster",
+   "mob",
+   "undead"
+  ]
+ },
+ "strider": {
+  "zh": "炽足兽",
+  "family": [
+   "strider",
+   "mob"
+  ]
+ },
+ "tadpole": {
+  "zh": "蝌蚪",
+  "family": [
+   "aquatic",
+   "tadpole",
+   "mob"
+  ]
+ },
+ "thrown_trident": {
+  "zh": "三叉戟",
+  "family": []
+ },
+ "tnt": {
+  "zh": "TNT 方块",
+  "family": [
+   "tnt",
+   "inanimate"
+  ]
+ },
+ "tnt_minecart": {
+  "zh": "TNT 矿车",
+  "family": [
+   "minecart",
+   "inanimate"
+  ]
+ },
+ "trader_llama": {
+  "zh": "行商羊驼",
+  "family": [
+   "trader_llama",
+   "llama",
+   "mob"
+  ]
+ },
+ "tripod_camera": {
+  "zh": "三脚架摄像机",
+  "family": [
+   "tripodcamera",
+   "inanimate",
+   "mob"
+  ]
+ },
+ "tropicalfish": {
+  "zh": "热带鱼",
+  "family": [
+   "aquatic",
+   "tropicalfish",
+   "fish"
+  ]
+ },
+ "turtle": {
+  "zh": "海龟",
+  "family": []
+ },
+ "vex": {
+  "zh": "恼鬼",
+  "family": [
+   "vex",
+   "monster",
+   "mob"
+  ]
+ },
+ "villager": {
+  "zh": "村民",
+  "family": [
+   "villager",
+   "mob"
+  ]
+ },
+ "villager_v2": {
+  "zh": "村民",
+  "family": [
+   "villager",
+   "mob"
+  ]
+ },
+ "vindicator": {
+  "zh": "卫道士",
+  "family": [
+   "vindicator",
+   "monster",
+   "illager",
+   "mob"
+  ]
+ },
+ "wandering_trader": {
+  "zh": "流浪商人",
+  "family": [
+   "wandering_trader",
+   "mob"
+  ]
+ },
+ "warden": {
+  "zh": "监守者",
+  "family": [
+   "warden",
+   "monster",
+   "mob"
+  ]
+ },
+ "wind_charge_projectile": {
+  "zh": "风弹",
+  "family": [
+   "wind_charge",
+   "wind_charge_projectile"
+  ]
+ },
+ "witch": {
+  "zh": "女巫",
+  "family": [
+   "witch",
+   "monster",
+   "mob"
+  ]
+ },
+ "wither": {
+  "zh": "凋灵",
+  "family": [
+   "wither",
+   "skeleton",
+   "monster",
+   "undead",
+   "mob"
+  ]
+ },
+ "wither_skeleton": {
+  "zh": "凋灵骷髅",
+  "family": [
+   "wither",
+   "monster",
+   "undead",
+   "skeleton",
+   "mob"
+  ]
+ },
+ "wither_skull": {
+  "zh": "凋灵头颅",
+  "family": []
+ },
+ "wither_skull_dangerous": {
+  "zh": "凋灵头颅",
+  "family": []
+ },
+ "wolf": {
+  "zh": "狼",
+  "family": [
+   "wolf",
+   "mob"
+  ]
+ },
+ "xp_bottle": {
+  "zh": "附魔之瓶",
+  "family": []
+ },
+ "xp_orb": {
+  "zh": "经验球",
+  "family": [
+   "inanimate"
+  ]
+ },
+ "zoglin": {
+  "zh": "僵尸疣猪兽",
+  "family": []
+ },
+ "zombie": {
+  "zh": "僵尸",
+  "family": [
+   "zombie",
+   "undead",
+   "monster",
+   "mob"
+  ]
+ },
+ "zombie_horse": {
+  "zh": "僵尸马",
+  "family": [
+   "zombiehorse",
+   "undead",
+   "mob"
+  ]
+ },
+ "zombie_nautilus": {
+  "zh": "僵尸鹦鹉螺",
+  "family": [
+   "aquatic",
+   "zombie_nautilus",
+   "undead",
+   "mob"
+  ]
+ },
+ "zombie_pigman": {
+  "zh": "僵尸猪灵",
+  "family": [
+   "zombie_pigman",
+   "undead",
+   "monster",
+   "mob"
+  ]
+ },
+ "zombie_villager": {
+  "zh": "僵尸村民",
+  "family": []
+ },
+ "zombie_villager_v2": {
+  "zh": "怪人村民",
+  "family": []
+ }
+}

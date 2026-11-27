@@ -1,0 +1,166 @@
+{
+ "protection": {
+  "max_level": 4,
+  "zh": "保护"
+ },
+ "fire_protection": {
+  "max_level": 4,
+  "zh": "火焰保护"
+ },
+ "feather_falling": {
+  "max_level": 4,
+  "zh": "摔落保护"
+ },
+ "blast_protection": {
+  "max_level": 4,
+  "zh": "爆炸保护"
+ },
+ "projectile_protection": {
+  "max_level": 4,
+  "zh": "弹射物保护"
+ },
+ "thorns": {
+  "max_level": 3,
+  "zh": "荆棘"
+ },
+ "respiration": {
+  "max_level": 3,
+  "zh": "水下呼吸"
+ },
+ "depth_strider": {
+  "max_level": 3,
+  "zh": "深海探索者"
+ },
+ "aqua_affinity": {
+  "max_level": 1,
+  "zh": "水下速掘"
+ },
+ "sharpness": {
+  "max_level": 5,
+  "zh": "锋利"
+ },
+ "smite": {
+  "max_level": 5,
+  "zh": "亡灵杀手"
+ },
+ "bane_of_arthropods": {
+  "max_level": 5,
+  "zh": "节肢杀手"
+ },
+ "knockback": {
+  "max_level": 2,
+  "zh": "击退"
+ },
+ "fire_aspect": {
+  "max_level": 2,
+  "zh": "火焰附加"
+ },
+ "looting": {
+  "max_level": 3,
+  "zh": "抢夺"
+ },
+ "efficiency": {
+  "max_level": 5,
+  "zh": "效率"
+ },
+ "silk_touch": {
+  "max_level": 1,
+  "zh": "精准采集"
+ },
+ "unbreaking": {
+  "max_level": 3,
+  "zh": "耐久"
+ },
+ "fortune": {
+  "max_level": 3,
+  "zh": "时运"
+ },
+ "power": {
+  "max_level": 5,
+  "zh": "力量"
+ },
+ "punch": {
+  "max_level": 2,
+  "zh": "冲击"
+ },
+ "flame": {
+  "max_level": 1,
+  "zh": "火矢"
+ },
+ "infinity": {
+  "max_level": 1,
+  "zh": "无限"
+ },
+ "luck_of_the_sea": {
+  "max_level": 3,
+  "zh": "海之眷顾"
+ },
+ "lure": {
+  "max_level": 3,
+  "zh": "饵钓"
+ },
+ "frost_walker": {
+  "max_level": 2,
+  "zh": "冰霜行者"
+ },
+ "mending": {
+  "max_level": 1,
+  "zh": "经验修补"
+ },
+ "binding": {
+  "max_level": 1,
+  "zh": "绑定诅咒"
+ },
+ "vanishing": {
+  "max_level": 1,
+  "zh": "消失诅咒"
+ },
+ "impaling": {
+  "max_level": 5,
+  "zh": "穿刺"
+ },
+ "riptide": {
+  "max_level": 3,
+  "zh": "激流"
+ },
+ "loyalty": {
+  "max_level": 3,
+  "zh": "忠诚"
+ },
+ "channeling": {
+  "max_level": 1,
+  "zh": "引雷"
+ },
+ "multishot": {
+  "max_level": 1,
+  "zh": "多重射击"
+ },
+ "piercing": {
+  "max_level": 4,
+  "zh": "穿透"
+ },
+ "quick_charge": {
+  "max_level": 3,
+  "zh": "快速装填"
+ },
+ "soul_speed": {
+  "max_level": 3,
+  "zh": "灵魂疾行"
+ },
+ "swift_sneak": {
+  "max_level": 3,
+  "zh": "迅捷潜行"
+ },
+ "wind_burst": {
+  "max_level": 3,
+  "zh": null
+ },
+ "density": {
+  "max_level": 5,
+  "zh": null
+ },
+ "breach": {
+  "max_level": 4,
+  "zh": null
+ }
+}
